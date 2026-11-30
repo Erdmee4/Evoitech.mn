@@ -35,7 +35,7 @@ window.copyBankValue=async function(value){
 
 const nameField=document.createElement("div");
 nameField.className="field";
-nameField.innerHTML='<label>Захиалагчийн нэр *</label><input id="customerName" autocomplete="name" placeholder="Овог нэр">';
+nameField.innerHTML='<label>Захиалагчийн нэр *</label><input id="customerName" autocomplete="name" placeholder="Овог нэр"><label style="margin-top:8px">Gmail / Имэйл *</label><input id="customerEmail" type="email" autocomplete="email" placeholder="example@gmail.com">';
 $("district").closest(".fields2").before(nameField);
 const deliveryInfo=document.createElement("div");
 deliveryInfo.className="field";
@@ -46,28 +46,31 @@ document.body.insertAdjacentHTML("beforeend",'<div class="modal" id="orderResult
 let currentOrder=null;
 
 window.placeOrder=async function(){
- const required=["customerName","district","khoroo","building","entrance","door","phone","details"];
+ const required=["customerName","customerEmail","district","khoroo","building","entrance","door","phone","details"];
  for(const id of required){if(!$(id).value.trim()){$(id).focus();toast("Бүх талбарыг бөглөнө үү");return}}
- if(!coords){toast("Газрын зураг дээр байршлаа сонгоно уу");return}
+ if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test($("customerEmail").value.trim())){$("customerEmail").focus();toast("Зөв имэйл хаяг оруулна уу");return}\n if(!coords){toast("Газрын зураг дээр байршлаа сонгоно уу");return}
  const items=Object.entries(cart).map(([product_id,quantity])=>({product_id,quantity}));
  if(!items.length){toast("Сагс хоосон байна");return}
  const address={district:$("district").value.trim(),khoroo:$("khoroo").value.trim(),building:$("building").value.trim(),entrance:$("entrance").value.trim(),unit:$("door").value.trim(),details:$("details").value.trim()};
  const button=document.querySelector('#checkoutModal .btn.primary');
  button.disabled=true;button.textContent="Захиалга үүсгэж байна...";
  try{
-  const response=await fetch("/api/orders/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer_name:$("customerName").value.trim(),phone:$("phone").value.trim(),address,coordinates:{lat:coords.lat,lng:coords.lng},items})});
+  const response=await fetch("/api/orders/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer_name:$("customerName").value.trim(),customer_email:$("customerEmail").value.trim(),phone:$("phone").value.trim(),address,coordinates:{lat:coords.lat,lng:coords.lng},items})});
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||"Захиалга үүссэнгүй.");
   const bank=result.bank||{};
   const reference=result.order.transfer_reference||"";
   currentOrder={order_no:result.order.order_no,phone:$("phone").value.trim()};
   const line=(label,value)=>'<div class="copyline"><span>'+label+'<strong>'+esc(value)+'</strong></span><button class="copybtn" onclick="window.copyBankValue(\''+esc(value).replace(/'/g,"\\'")+'\')">Хуулах</button></div>';
+  const subtotal=Number(result.order.subtotal||0),fee=Number(result.order.delivery_fee||10000),total=Number(result.order.total||subtotal+fee);
   $("orderInfo").innerHTML='<div class="delivery"><b>Захиалгын дугаар: '+esc(result.order.order_no)+'</b><br>Төлөв: Төлбөр хүлээгдэж байна<br><br><b>Шилжүүлгийн мэдээлэл · '+esc(bank.name||"Хаан Банк")+'</b>'+
    line("Данс эзэмшигч",bank.holder||"ENKHTOR ERDEMBAYAR")+
    line("Дансны дугаар",bank.account||"5401055164")+
    line("IBAN",bank.iban||"MN700005005401055164")+
-   line("Гүйлгээний утга",reference)+
-   '<p>Дүн: <b>'+Number(result.order.total).toLocaleString("en-US")+'₮</b></p><p>Гүйлгээний утгад дээрх тусгай кодыг яг хэвээр нь бичнэ үү. Төлбөр шилжүүлсний дараа баримтаа оруулна уу. Банкны орлогыг эзэмшигч шалгаж байж баталгаажуулна.</p></div>';
+   '<div class="copyline"><span>ГҮЙЛГЭЭНИЙ УТГА<strong style="font-size:22px;letter-spacing:3px">'+esc(reference)+'</strong></span><button class="copybtn" onclick="window.copyBankValue(\''+esc(reference)+'\')">Код хуулах</button></div>'+
+   '<div style="margin:8px 0;padding:10px;border:1px solid #8b4a33;background:#38251c;color:#ffcf9c;border-radius:7px;font-size:11px;line-height:1.5"><b>⚠️ Анхааруулга:</b> Гүйлгээний утга дээрх кодыг зөрүүлж бичсэн тохиолдолд төлбөр баталгаажихгүй болохыг анхаарна уу.</div>'+
+   '<div style="margin-top:14px;padding:14px;background:#120e10;border:1px solid #684151;border-radius:8px"><div style="font-size:11px;color:#c6aab3">Барааны дүн</div><b>'+subtotal.toLocaleString("mn-MN")+'₮</b><div style="font-size:11px;color:#c6aab3;margin-top:8px">Хүргэлт</div><b>'+fee.toLocaleString("mn-MN")+'₮</b><div style="margin-top:10px;border-top:1px solid #50303b;padding-top:10px;font-size:12px">НИЙТ ТӨЛӨХ ДҮН</div><strong style="font-size:24px;color:#fff">'+total.toLocaleString("mn-MN")+'₮</strong><button class="copybtn" style="margin-top:8px;width:100%" onclick="window.copyBankValue(\''+total+'\')">Нийт дүн хуулах</button></div>'+
+   '<p>Дээрх нийт дүнг яг шилжүүлж, гүйлгээний утгад 6 оронтой кодыг хуулж тавина уу. Төлбөр шилжүүлсний дараа баримтаа оруулна. Банкны орлогыг эзэмшигч шалгаж байж баталгаажуулна.</p></div>';
   cart={};updateCart();closeCheckout();$("orderResult").classList.add("show");
   $("receiptStatus").textContent="Захиалга амжилттай үүслээ. Баримтаа энд оруулна уу.";
  }catch(e){toast(e.message||"Алдаа гарлаа")}
