@@ -28,8 +28,8 @@
 <div class="field"><label>Дэлгэрэнгүй хаяг *</label><textarea id="details" rows="2" placeholder="Гудамж, байрны тайлбар, ойр орчмын таних тэмдэг"></textarea></div>
 <div class="field"><label>Газрын зураг дээр байршлаа сонгох *</label><div class="map" id="map"></div><div class="hint" id="coords">Байршил сонгоогүй байна.</div></div>
 <div class="delivery">Хүргэлт: бүх захиалгад 10,000₮. Төлбөр баталгаажсанаас хойш 7–14 хоногийн дараа хүргэнэ.</div>
-<h3 style="font-size:13px;margin:22px 0 8px">Төлбөрийн хэлбэр</h3><div class="payopts"><label><input type="radio" name="pay" value="QPay" checked> QPay — банкны апп-аар төлөх</label><label><input type="radio" name="pay" value="Банкны шилжүүлэг"> Хаан Банк — дансаар шилжүүлэх</label><label class="coming"><input type="radio" name="pay" value="Apple Pay" disabled> Apple Pay — COMING SOON</label></div>
-<p class="hint">QPay төлбөрийг баталгаажуулсны дараа захиалга боловсруулагдана. Apple Pay удахгүй.</p><button class="btn primary" style="width:100%" onclick="placeOrder()">Хаягаа баталгаажуулах</button></div></div>
+<h3 style="font-size:13px;margin:22px 0 8px">Төлбөрийн хэлбэр</h3><div class="payopts"><label style="opacity:.55"><input type="radio" name="pay" value="QPay" disabled> QPay — удахгүй</label><label><input type="radio" name="pay" value="Банкны шилжүүлэг" checked> Хаан Банк — дансаар шилжүүлэх</label><label class="coming"><input type="radio" name="pay" value="Apple Pay" disabled> Apple Pay — COMING SOON</label></div>
+<p class="hint">Одоогоор зөвхөн Хаан Банкны дансаар шилжүүлнэ. QPay болон Apple Pay — COMING SOON.</p><button class="btn primary" style="width:100%" onclick="placeOrder()">Хаягаа баталгаажуулах</button></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
