@@ -58,7 +58,7 @@ begin
  end loop;
  v_fee:=case when p_delivery_zone='A' then 0 else 10000 end;
  insert into public.orders(order_no,customer_name,phone,address,latitude,longitude,delivery_zone,subtotal,delivery_fee,total)
- values('EV-'||to_char(now(),'YYMMDD')||'-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,6)),left(trim(p_customer_name),120),left(trim(p_phone),40),p_address,p_lat,p_lng,p_delivery_zone,v_subtotal,v_fee,v_subtotal+v_fee) returning * into v_order;
+ values('EV-'||to_char(now(),'YYMMDD')||'-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,10)),left(trim(p_customer_name),120),left(trim(p_phone),40),p_address,p_lat,p_lng,p_delivery_zone,v_subtotal,v_fee,v_subtotal+v_fee) returning * into v_order;
  for v_item in select * from jsonb_array_elements(p_items) loop
   v_qty:=(v_item->>'quantity')::integer;
   select * into v_product from public.products where id=(v_item->>'product_id')::uuid;
@@ -76,6 +76,8 @@ begin
  if p_status not in ('paid','rejected') then raise exception 'Төлөв буруу байна.'; end if;
  select * into v_order from public.orders where id=p_order_id for update;
  if not found then raise exception 'Захиалга олдсонгүй.'; end if;
+ if v_order.payment_status=p_status then return; end if;
+ if v_order.payment_status<>'pending' then raise exception 'Төлбөрийн төлөв аль хэдийн эцэслэгдсэн байна.'; end if;
  if p_status='paid' and v_order.payment_status<>'paid' then
   if not v_order.stock_deducted then
    if exists(select 1 from public.order_items oi join public.products p on p.id=oi.product_id where oi.order_id=p_order_id and p.stock<oi.quantity) then raise exception 'Үлдэгдэл хүрэлцэхгүй тул төлбөрийг баталгаажуулах боломжгүй.'; end if;
