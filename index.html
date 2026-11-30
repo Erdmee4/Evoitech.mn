@@ -20,7 +20,7 @@
 <section id="products"><div class="grid" id="grid"></div></section>
 <div class="section-title">ТҮР ХУГАЦААНД БАЙХГҮЙ АНГИЛАЛ</div><div class="unavailable"><span>Монитор · Удахгүй</span><span>Gaming chair · Удахгүй</span></div>
 </main>
-<footer class="footer" id="contact"><div><strong>EVOITECH</strong><div style="margin-top:7px">GEAR UP. PLAY BETTER.</div></div><div>Холбоо барих · <a href="#" style="color:#d5a6b3">Instagram</a> · <a href="#" style="color:#d5a6b3">Facebook</a></div><div>© 2026 EVOITECH</div></footer>
+<footer class="footer" id="contact"><div><strong>EVOITECH</strong><div style="margin-top:7px">GEAR UP. PLAY BETTER.</div></div><div>Холбоо барих · <a id="igLink" href="#" style="color:#d5a6b3">Instagram</a> · <a id="fbLink" href="#" style="color:#d5a6b3">Facebook</a><div id="phoneLink" style="margin-top:7px"></div></div><div>© 2026 EVOITECH</div></footer>
 <div class="overlay" id="overlay" onclick="closeCart()"></div><aside class="drawer" id="drawer"><div class="drawer-head"><h2>Таны сагс</h2><button class="close" onclick="closeCart()">×</button></div><div id="cartItems"></div><div class="total"><span>Нийт дүн</span><span id="cartTotal">0₮</span></div><button class="btn primary" style="width:100%" onclick="checkout()">Захиалга үргэлжлүүлэх</button><p class="hint">Хүргэлтийн төлбөрийг таны сонгосон байршлаас хамааруулан тооцно.</p></aside>
 <div class="modal" id="checkoutModal"><div class="modalbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Хүргэлтийн хаяг</h2><button class="close" onclick="closeCheckout()">×</button></div>
 <p class="hint">Төлбөр хийхийн өмнө доорх хаягийн бүх талбарыг бөглөж, газрын зураг дээр байршлаа сонгоно уу.</p>
@@ -32,8 +32,9 @@
 <p class="hint">Энэ бол хэрэглэгчийн талын prototype. Төлбөрийн сонголтууд харагдаж байгаа боловч бодит гүйлгээ хийгдэхгүй.</p><button class="btn primary" style="width:100%" onclick="placeOrder()">Хаягаа баталгаажуулах</button></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const products=[
+let products=[
 {id:1,name:"Wireless Gaming Mouse",cat:"Хулгана",price:189000,tag:"POPULAR",emoji:"🖱️"},
 {id:2,name:"Mechanical Gaming Keyboard",cat:"Гар",price:249000,tag:"NEW",emoji:"⌨️"},
 {id:3,name:"Pro Gaming Headset",cat:"Чихэвч",price:219000,tag:"",emoji:"🎧"},
@@ -44,11 +45,11 @@ const products=[
 {id:8,name:"Compact Mechanical Keyboard",cat:"Гар",price:199000,tag:"",emoji:"⌨️"}
 ];
 let active="Бүгд",cart={},map=null,marker=null,coords=null;
-const cats=["Бүгд","Хулгана","Гар","Чихэвч","Mousepad","Микрофон","Monitor arm"];
+let cats=["Бүгд"];
 const money=n=>n.toLocaleString("en-US")+"₮";
 function renderChips(){document.getElementById("chips").innerHTML=cats.map(c=>`<button class="chip ${c===active?'active':''}" onclick="active='${c}';renderChips();render()">${c}</button>`).join("")}
-function render(){let q=document.getElementById("search").value.toLowerCase();let list=products.filter(p=>(active==="Бүгд"||p.cat===active)&&p.name.toLowerCase().includes(q));document.getElementById("grid").innerHTML=list.length?list.map((p,i)=>`<article class="product" style="animation-delay:${i*.04}s"><div class="photo">${p.tag?`<span class="tag">${p.tag}</span>`:""}<div style="font-size:72px;filter:drop-shadow(0 12px 12px #0008)">${p.emoji}</div></div><div class="info"><div class="cat">${p.cat}</div><h3>${p.name}</h3><div class="bottom"><span class="price">${money(p.price)}</span><button class="add" onclick="add(${p.id})">+ Сагсанд</button></div></div></article>`).join(""):`<div class="empty">Бүтээгдэхүүн олдсонгүй.</div>`}
-function add(id){cart[id]=(cart[id]||0)+1;updateCart();toast("Сагсанд нэмэгдлээ")}
+function render(){let q=document.getElementById("search").value.toLowerCase();let list=products.filter(p=>(active==="Бүгд"||p.cat===active)&&p.name.toLowerCase().includes(q));document.getElementById("grid").innerHTML=list.length?list.map((p,i)=>`<article class="product" style="animation-delay:${i*.04}s"><div class="photo">${p.tag?`<span class="tag">${p.tag}</span>`:""}${p.image_url?`<img src="${p.image_url}" alt="${p.name}" style="max-width:82%;max-height:82%;object-fit:contain">`:`<div style="font-size:72px;filter:drop-shadow(0 12px 12px #0008)">${p.emoji||"🎮"}</div>`}</div><div class="info"><div class="cat">${p.cat}</div><h3>${p.name}</h3><div class="bottom"><span class="price">${money(p.price)}</span><button class="add" onclick="add('${p.id}')">+ Сагсанд</button></div></div></article>`).join(""):`<div class="empty">Бүтээгдэхүүн олдсонгүй.</div>`}
+function add(id){let p=products.find(x=>x.id==id);if(p&&p.stock<=0){toast("Одоогоор үлдэгдэлгүй байна");return}cart[id]=(cart[id]||0)+1;updateCart();toast("Сагсанд нэмэгдлээ")}
 function updateCart(){let count=Object.values(cart).reduce((a,b)=>a+b,0);document.getElementById("count").textContent=count;let items=Object.entries(cart);document.getElementById("cartItems").innerHTML=items.length?items.map(([id,n])=>{let p=products.find(x=>x.id==id);return `<div class="cart-row"><div><b>${p.name}</b><div style="color:#b7a9ae;margin-top:5px">${money(p.price)}</div></div><div class="qty"><button onclick="changeQty(${id},-1)">−</button>${n}<button onclick="changeQty(${id},1)">+</button></div></div>`}).join(""):'<p class="hint">Таны сагс хоосон байна.</p>';document.getElementById("cartTotal").textContent=money(items.reduce((s,[id,n])=>s+products.find(p=>p.id==id).price*n,0))}
 function changeQty(id,n){cart[id]+=n;if(cart[id]<=0)delete cart[id];updateCart()}
 function openCart(){document.getElementById("overlay").classList.add("show");document.getElementById("drawer").classList.add("show")}
@@ -58,5 +59,5 @@ function closeCheckout(){document.getElementById("checkoutModal").classList.remo
 function initMap(){if(map)return;map=L.map("map").setView([47.9184,106.9177],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);map.on("click",e=>{coords=e.latlng;if(marker)marker.setLatLng(e.latlng);else marker=L.marker(e.latlng).addTo(map);document.getElementById("coords").textContent=`Сонгосон координат: ${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`});setTimeout(()=>map.invalidateSize(),200)}
 function placeOrder(){let ids=["district","khoroo","building","entrance","door","phone","details"];for(let id of ids){if(!document.getElementById(id).value.trim()){document.getElementById(id).focus();toast("Бүх хаягийн талбарыг бөглөнө үү");return}}if(!coords){toast("Газрын зураг дээр байршлаа сонгоно уу");return}let pay=document.querySelector('input[name="pay"]:checked').value;toast("Prototype: хаяг баталгаажуулах туршилт амжилттай. Бодит төлбөр холбогдоогүй.");console.log({cart,address:ids.reduce((o,id)=>(o[id]=document.getElementById(id).value,o),{}),coordinates:coords,payment:pay});}
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
-renderChips();render();updateCart();
+renderChips();render();updateCart();syncStorefront().catch(console.error);
 </script></body></html>
