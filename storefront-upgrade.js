@@ -36,8 +36,8 @@ window.syncStorefront=async function(){
  const cfg=Object.fromEntries((sr.data||[]).map(x=>[x.key,x.value]));
  if($("heroDescription")){$("heroDescription").textContent=cfg.hero_description||"";$("heroDescription").hidden=!cfg.hero_description}
  if(cfg.instagram)$("igLink").href=cfg.instagram;if(cfg.facebook)$("fbLink").href=cfg.facebook;if(cfg.phone)$("phoneLink").textContent=cfg.phone;
- const qpay=cfg.qpay_enabled!==false;
- document.querySelectorAll('input[name="pay"][value="QPay"]').forEach(x=>{x.disabled=!qpay;if(!qpay)x.checked=false});
+ document.querySelectorAll('input[name="pay"][value="QPay"]').forEach(x=>{x.disabled=true;x.checked=false});
+ document.querySelectorAll('input[name="pay"][value="Банкны шилжүүлэг"]').forEach(x=>{x.checked=true});
 };
 window.syncStorefront().catch(e=>console.error("Storefront load failed",e));
 })();
