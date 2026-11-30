@@ -28,7 +28,7 @@ begin
   v_reference:=floor(random()*900000+100000)::integer::text;
   begin
    insert into public.orders(order_no,transfer_reference,customer_name,customer_email,phone,address,latitude,longitude,delivery_zone,subtotal,delivery_fee,total)
-   values('EV-'||to_char(now(),'YYMMDD')||'-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,10))),v_reference,left(trim(p_customer_name),120),left(trim(p_customer_email),254),left(trim(p_phone),40),p_address,p_lat,p_lng,'STANDARD',v_subtotal,v_fee,v_subtotal+v_fee returning * into v_order;
+   values('EV-'||to_char(now(),'YYMMDD')||'-'||upper(substr(replace(gen_random_uuid()::text,'-',''),1,10)),v_reference,left(trim(p_customer_name),120),left(trim(p_customer_email),254),left(trim(p_phone),40),p_address,p_lat,p_lng,'STANDARD',v_subtotal,v_fee,v_subtotal+v_fee returning * into v_order;
    exit;
   exception when unique_violation then
    if v_attempt>=20 then raise; end if;
