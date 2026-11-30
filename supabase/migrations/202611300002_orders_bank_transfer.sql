@@ -47,6 +47,8 @@ declare v_order public.orders; v_subtotal bigint:=0; v_fee bigint; v_item jsonb;
 begin
  if p_delivery_zone not in ('A','B','C') then raise exception 'Хүргэлтийн бүс буруу байна.'; end if;
  if p_lat not between 47.7 and 48.2 or p_lng not between 106.5 and 107.3 then raise exception 'Байршил Улаанбаатар хотын хүрээнд байх ёстой.'; end if;
+ -- Duplicate product lines are rejected so stock validation cannot be bypassed.
+ if exists(select 1 from (select value->>'product_id' as pid,count(*) as n from jsonb_array_elements(p_items) group by value->>'product_id' having count(*)>1) d) then raise exception 'Нэг барааг давхар мөрөөр илгээж болохгүй.'; end if;
  for v_item in select * from jsonb_array_elements(p_items) loop
   v_qty:=(v_item->>'quantity')::integer;
   select * into v_product from public.products where id=(v_item->>'product_id')::uuid and is_active=true for update;
