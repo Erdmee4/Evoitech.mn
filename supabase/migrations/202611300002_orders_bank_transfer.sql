@@ -85,3 +85,6 @@ begin
 end $$;
 revoke all on function public.set_order_payment_status(uuid,text) from public,anon,authenticated;
 grant execute on function public.set_order_payment_status(uuid,text) to service_role;
+
+update public.store_settings set value='false'::jsonb where key='qpay_enabled';
+insert into public.store_settings(key,value) values('qpay_enabled','false'::jsonb),('apple_pay_enabled','false'::jsonb) on conflict(key) do update set value=excluded.value;
