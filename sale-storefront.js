@@ -23,9 +23,9 @@
 
   const oldUpdateCart=window.updateCart;
   window.updateCart=function(){
-    const count=Object.values(window.cart||{}).reduce((a,b)=>a+b,0);
+    const count=Object.values((typeof cart!=='undefined'?cart:{})).reduce((a,b)=>a+b,0);
     const countEl=document.getElementById("count");if(countEl)countEl.textContent=count;
-    const items=Object.entries(window.cart||{});
+    const items=Object.entries((typeof cart!=='undefined'?cart:{}));
     const container=document.getElementById("cartItems");
     if(container)container.innerHTML=items.length?items.map(([id,n])=>{
       const p=(window.products||[]).find(x=>String(x.id)===String(id));if(!p)return "";
