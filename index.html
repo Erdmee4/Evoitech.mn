@@ -60,4 +60,4 @@ function initMap(){if(map)return;map=L.map("map").setView([47.9184,106.9177],12)
 function placeOrder(){let ids=["district","khoroo","building","entrance","door","phone","details"];for(let id of ids){if(!document.getElementById(id).value.trim()){document.getElementById(id).focus();toast("Бүх хаягийн талбарыг бөглөнө үү");return}}if(!coords){toast("Газрын зураг дээр байршлаа сонгоно уу");return}let pay=document.querySelector('input[name="pay"]:checked').value;toast("Prototype: хаяг баталгаажуулах туршилт амжилттай. Бодит төлбөр холбогдоогүй.");console.log({cart,address:ids.reduce((o,id)=>(o[id]=document.getElementById(id).value,o),{}),coordinates:coords,payment:pay});}
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
 renderChips();render();updateCart();
-</script><script src="/storefront-upgrade.js"></script><script src="/checkout-upgrade.js"></script></body></html>
+</script><script src="/storefront-upgrade.js"></script><script src="/checkout-upgrade.js"></script><script src="/sale-storefront.js"></script></body></html>
