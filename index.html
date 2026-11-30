@@ -28,8 +28,8 @@
 <div class="field"><label>Дэлгэрэнгүй хаяг *</label><textarea id="details" rows="2" placeholder="Гудамж, байрны тайлбар, ойр орчмын таних тэмдэг"></textarea></div>
 <div class="field"><label>Газрын зураг дээр байршлаа сонгох *</label><div class="map" id="map"></div><div class="hint" id="coords">Байршил сонгоогүй байна.</div></div>
 <div class="delivery">Хүргэлт: төлбөр баталгаажсанаас хойш 7–14 хоногийн дараа хүргэнэ. A бүс: үнэгүй · B бүс: 10,000₮ · C бүс: 10,000₮. Бүсийн хил заагийг баталгаажуулсны дараа автомат тооцоолол идэвхжинэ.</div>
-<h3 style="font-size:13px;margin:22px 0 8px">Төлбөрийн хэлбэр</h3><div class="payopts"><label><input type="radio" name="pay" value="QPay" checked> QPay — банкны апп-аар төлөх</label><label><input type="radio" name="pay" value="Банкны шилжүүлэг"> Хаан Банк — дансаар шилжүүлэх</label><label><input type="radio" name="pay" value="Apple Pay"> Apple Pay</label></div>
-<p class="hint">Энэ бол хэрэглэгчийн талын prototype. Төлбөрийн сонголтууд харагдаж байгаа боловч бодит гүйлгээ хийгдэхгүй.</p><button class="btn primary" style="width:100%" onclick="placeOrder()">Хаягаа баталгаажуулах</button></div></div>
+<h3 style="font-size:13px;margin:22px 0 8px">Төлбөрийн хэлбэр</h3><div class="payopts"><label><input type="radio" name="pay" value="QPay" checked> QPay — банкны апп-аар төлөх</label><label><input type="radio" name="pay" value="Банкны шилжүүлэг"> Хаан Банк — дансаар шилжүүлэх</label><label class="coming"><input type="radio" name="pay" value="Apple Pay" disabled> Apple Pay — COMING SOON</label></div>
+<p class="hint">QPay төлбөрийг баталгаажуулсны дараа захиалга боловсруулагдана. Apple Pay удахгүй.</p><button class="btn primary" style="width:100%" onclick="placeOrder()">Хаягаа баталгаажуулах</button></div></div>
 <div class="toast" id="toast"></div>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -59,5 +59,5 @@ function closeCheckout(){document.getElementById("checkoutModal").classList.remo
 function initMap(){if(map)return;map=L.map("map").setView([47.9184,106.9177],12);L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:"© OpenStreetMap"}).addTo(map);map.on("click",e=>{coords=e.latlng;if(marker)marker.setLatLng(e.latlng);else marker=L.marker(e.latlng).addTo(map);document.getElementById("coords").textContent=`Сонгосон координат: ${coords.lat.toFixed(6)}, ${coords.lng.toFixed(6)}`});setTimeout(()=>map.invalidateSize(),200)}
 function placeOrder(){let ids=["district","khoroo","building","entrance","door","phone","details"];for(let id of ids){if(!document.getElementById(id).value.trim()){document.getElementById(id).focus();toast("Бүх хаягийн талбарыг бөглөнө үү");return}}if(!coords){toast("Газрын зураг дээр байршлаа сонгоно уу");return}let pay=document.querySelector('input[name="pay"]:checked').value;toast("Prototype: хаяг баталгаажуулах туршилт амжилттай. Бодит төлбөр холбогдоогүй.");console.log({cart,address:ids.reduce((o,id)=>(o[id]=document.getElementById(id).value,o),{}),coordinates:coords,payment:pay});}
 function toast(s){let t=document.getElementById("toast");t.textContent=s;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
-renderChips();render();updateCart();syncStorefront().catch(console.error);
-</script></body></html>
+renderChips();render();updateCart();
+</script><script src="/storefront-upgrade.js"></script><script src="/checkout-upgrade.js"></script><script src="/sale-storefront.js"></script></body></html>
