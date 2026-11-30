@@ -48,7 +48,8 @@ let currentOrder=null;
 window.placeOrder=async function(){
  const required=["customerName","customerEmail","district","khoroo","building","entrance","door","phone","details"];
  for(const id of required){if(!$(id).value.trim()){$(id).focus();toast("Бүх талбарыг бөглөнө үү");return}}
- if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test($("customerEmail").value.trim())){$("customerEmail").focus();toast("Зөв имэйл хаяг оруулна уу");return}\n if(!coords){toast("Газрын зураг дээр байршлаа сонгоно уу");return}
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test($("customerEmail").value.trim())){$("customerEmail").focus();toast("Зөв имэйл хаяг оруулна уу");return}
+ if(!coords){toast("Газрын зураг дээр байршлаа сонгоно уу");return}
  const items=Object.entries(cart).map(([product_id,quantity])=>({product_id,quantity}));
  if(!items.length){toast("Сагс хоосон байна");return}
  const address={district:$("district").value.trim(),khoroo:$("khoroo").value.trim(),building:$("building").value.trim(),entrance:$("entrance").value.trim(),unit:$("door").value.trim(),details:$("details").value.trim()};
