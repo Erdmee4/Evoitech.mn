@@ -28,4 +28,5 @@ const oldSettings=window.loadSettings;
 window.loadSettings=async function(){await oldSettings();const {data}=await window.db.from("store_settings").select("key,value").in("key",["qpay_enabled","apple_pay_enabled"]);const cfg=Object.fromEntries((data||[]).map(x=>[x.key,x.value]));if($("qpayEnabled"))$("qpayEnabled").checked=cfg.qpay_enabled!==false;if($("appleEnabled"))$("appleEnabled").checked=false};
 const oldSaveSettings=window.saveSettings;
 window.saveSettings=async function(){await oldSaveSettings();const enabled=$("qpayEnabled").checked;const {data}=await window.db.from("store_settings").select("key").eq("key","qpay_enabled").maybeSingle();const res=data?await window.db.from("store_settings").update({value:enabled}).eq("key","qpay_enabled"):await window.db.from("store_settings").insert({key:"qpay_enabled",value:enabled});$("paymentStatus").textContent=res.error?res.error.message:"Төлбөрийн тохиргоо хадгалагдлаа."};
+if($("app")&&!$("app").classList.contains("hidden"))window.loadCategories();
 })();
