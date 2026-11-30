@@ -30,8 +30,8 @@ window.render=function(){
 window.syncStorefront=async function(){
  const [pr,cr,sr]=await Promise.all([db.from("products").select("*,categories(name)").eq("is_active",true).order("created_at",{ascending:false}),db.from("categories").select("name").eq("is_active",true).order("created_at"),db.from("store_settings").select("key,value")]);
  if(pr.error)throw pr.error;
- window.products=(pr.data||[]).map(p=>Object.assign({},p,{cat:p.categories?p.categories.name:"Бусад"}));
- window.cats=["Бүгд"].concat((cr.data||[]).map(c=>c.name));window.active="Бүгд";
+ products=window.products=(pr.data||[]).map(p=>Object.assign({},p,{cat:p.categories?p.categories.name:"Бусад"}));
+ cats=window.cats=["Бүгд"].concat((cr.data||[]).map(c=>c.name));active=window.active="Бүгд";
  if(window.renderChips)window.renderChips();window.render();
  const cfg=Object.fromEntries((sr.data||[]).map(x=>[x.key,x.value]));
  if($("heroDescription")){$("heroDescription").textContent=cfg.hero_description||"";$("heroDescription").hidden=!cfg.hero_description}
