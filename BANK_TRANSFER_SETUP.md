@@ -5,7 +5,7 @@ The bank-transfer order workflow is implemented in this branch. It is not live u
 ## 1. Apply the database migration
 
 1. Open the Supabase project SQL Editor.
-2. Open `supabase/migrations/202611300002_orders_bank_transfer.sql` in this repository.
+2. Open `supabase/migrations/202611300003_orders_bank_transfer.sql` in this repository.
 3. Copy the full SQL into the SQL Editor and run it once.
 4. Confirm that the `orders` and `order_items` tables and private `transfer-receipts` storage bucket exist.
 
