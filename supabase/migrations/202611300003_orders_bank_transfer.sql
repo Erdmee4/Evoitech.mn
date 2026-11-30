@@ -30,6 +30,10 @@ create table if not exists public.order_items (
  original_unit_price bigint not null,
  sale_percent integer not null default 0 check(sale_percent between 0 and 90)
 );
+alter table public.order_items add column if not exists original_unit_price bigint;
+alter table public.order_items add column if not exists sale_percent integer not null default 0 check(sale_percent between 0 and 90);
+update public.order_items set original_unit_price=unit_price where original_unit_price is null;
+alter table public.order_items alter column original_unit_price set not null;
 alter table public.orders enable row level security;
 alter table public.order_items enable row level security;
 drop policy if exists "Admins read orders" on public.orders;
