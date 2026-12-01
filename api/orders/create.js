@@ -31,7 +31,7 @@ export default async function handler(req,res){
   if(customerUser){
    stage="link customer account to created order";
    const {error:linkError}=await db.from("orders").update({customer_user_id:customerUser.id}).eq("id",order.id);
-   if(linkError)throw linkError;
+   if(linkError)console.error("[EVOITECH order] Order created, but customer account link failed:",linkError.message);
   }
   return json(res,201,{order,bank:BANK,message:"Захиалга үүслээ. Гүйлгээний утгад доорх тусгай кодыг яг хэвээр нь бичнэ үү."});
  }catch(e){
