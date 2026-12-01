@@ -28,7 +28,7 @@ export default async function handler(req,res){
     return json(res,502,{error:"Баримт системд хадгалагдлаа. Гэхдээ эзний Gmail мэдэгдэл илгээгдсэнгүй: "+(emailError.message||"Email provider error")+". Ижил баримтаа дахин илгээж үзнэ үү.",receipt_saved:true,email_sent:false});
    }
    const {error:markError}=await db.from("orders").update({receipt_notification_sent_at:new Date().toISOString()}).eq("id",order.id);
-   if(markError)throw new Error("Имэйл илгээгдсэн боловч мэдэгдлийн төлөв хадгалагдсангүй: "+markError.message);
+   if(markError)console.error("[EVOITECH receipt] Email sent, but notification marker could not be saved:",markError.message);
   }
   return json(res,200,{success:true,email_sent:true,message:"Баримт хүлээн авлаа. Банкны орлого шалгасны дараа төлбөр баталгаажна."});
  }catch(e){
