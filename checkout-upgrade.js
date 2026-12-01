@@ -54,7 +54,10 @@ window.placeOrder=async function(){
  const button=document.querySelector('#checkoutModal .btn.primary');
  button.disabled=true;button.textContent="Захиалга үүсгэж байна...";
  try{
-  const response=await fetch("/api/orders/create",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({customer_name:$("customerName").value.trim(),customer_email:$("customerEmail").value.trim(),phone:$("phone").value.trim(),address,coordinates:{lat:coords.lat,lng:coords.lng},items})});
+  const requestHeaders={"Content-Type":"application/json"};
+  const accessToken=window.evoCustomerAuth?await window.evoCustomerAuth.getAccessToken():null;
+  if(accessToken)requestHeaders.Authorization="Bearer "+accessToken;
+  const response=await fetch("/api/orders/create",{method:"POST",headers:requestHeaders,body:JSON.stringify({customer_name:$("customerName").value.trim(),customer_email:$("customerEmail").value.trim(),phone:$("phone").value.trim(),address,coordinates:{lat:coords.lat,lng:coords.lng},items})});
   const result=await response.json();
   if(!response.ok)throw new Error(result.error||"Захиалга үүссэнгүй.");
   const bank=result.bank||{};
