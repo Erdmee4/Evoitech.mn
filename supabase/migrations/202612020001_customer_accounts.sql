@@ -22,3 +22,8 @@ create policy "Customers read own order items"
   );
 
 grant select on public.orders, public.order_items to authenticated;
+
+-- Allow the trusted backend service role to attach an authenticated customer
+-- to an order created by the server-side create_store_order function.
+-- Customers still receive SELECT access only through the ownership policies above.
+grant select (id), update (customer_user_id) on table public.orders to service_role;
