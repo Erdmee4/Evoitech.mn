@@ -64,14 +64,14 @@ window.placeOrder=async function(){
   currentOrder={order_no:result.order.order_no,phone:$("phone").value.trim()};
   const line=(label,value)=>'<div class="copyline"><span>'+label+'<strong>'+esc(value)+'</strong></span><button class="copybtn" onclick="window.copyBankValue(\''+esc(value).replace(/'/g,"\\'")+'\')">Хуулах</button></div>';
   const subtotal=Number(result.order.subtotal||0),fee=Number(result.order.delivery_fee||10000),total=Number(result.order.total||subtotal+fee);
-  $("orderInfo").innerHTML='<div class="delivery"><b>Захиалгын дугаар: '+esc(result.order.order_no)+'</b><br>Төлөв: Төлбөр хүлээгдэж байна<br><br><b>Шилжүүлгийн мэдээлэл · '+esc(bank.name||"Хаан Банк")+'</b>'+
+  $("orderInfo").innerHTML='<div class="delivery"><b>Захиалгын дугаар: '+esc(result.order.order_no)+'</b><br>Төлөв: Төлбөр хүлээгдэж байна</div>'+
+   '<div style="margin:12px 0;padding:16px;background:#120e10;border:1px solid #684151;border-radius:10px"><div style="font-size:11px;color:#c6aab3">НИЙТ ТӨЛӨХ ДҮН</div><strong style="display:block;font-size:30px;color:#fff;margin:4px 0 12px">'+total.toLocaleString("mn-MN")+'₮</strong><button class="copybtn" style="width:100%" onclick="window.copyBankValue(\''+total+'\')">Нийт дүн хуулах</button><div style="border-top:1px solid #50303b;margin-top:14px;padding-top:12px;font-size:11px;color:#c6aab3">ГҮЙЛГЭЭНИЙ УТГА · 6 ОРОНТОЙ КОД</div><strong style="display:block;font-size:28px;letter-spacing:4px;color:#fff;margin:6px 0 10px">'+esc(reference)+'</strong><button class="copybtn" style="width:100%" onclick="window.copyBankValue(\''+esc(reference)+'\')">Гүйлгээний код хуулах</button></div>'+
+   '<div style="margin:8px 0;padding:10px;border:1px solid #8b4a33;background:#38251c;color:#ffcf9c;border-radius:7px;font-size:11px;line-height:1.5"><b>⚠️ Анхааруулга:</b> Гүйлгээний утга дээрх кодыг зөрүүлж бичсэн тохиолдолд төлбөр баталгаажихгүй болохыг анхаарна уу.</div>'+
+   '<b>Шилжүүлгийн мэдээлэл · '+esc(bank.name||"Хаан Банк")+'</b>'+
    line("Данс эзэмшигч",bank.holder||"ENKHTOR ERDEMBAYAR")+
    line("Дансны дугаар",bank.account||"5401055164")+
    line("IBAN",bank.iban||"MN700005005401055164")+
-   '<div class="copyline"><span>ГҮЙЛГЭЭНИЙ УТГА<strong style="font-size:22px;letter-spacing:3px">'+esc(reference)+'</strong></span><button class="copybtn" onclick="window.copyBankValue(\''+esc(reference)+'\')">Код хуулах</button></div>'+
-   '<div style="margin:8px 0;padding:10px;border:1px solid #8b4a33;background:#38251c;color:#ffcf9c;border-radius:7px;font-size:11px;line-height:1.5"><b>⚠️ Анхааруулга:</b> Гүйлгээний утга дээрх кодыг зөрүүлж бичсэн тохиолдолд төлбөр баталгаажихгүй болохыг анхаарна уу.</div>'+
-   '<div style="margin-top:14px;padding:14px;background:#120e10;border:1px solid #684151;border-radius:8px"><div style="font-size:11px;color:#c6aab3">Барааны дүн</div><b>'+subtotal.toLocaleString("mn-MN")+'₮</b><div style="font-size:11px;color:#c6aab3;margin-top:8px">Хүргэлт</div><b>'+fee.toLocaleString("mn-MN")+'₮</b><div style="margin-top:10px;border-top:1px solid #50303b;padding-top:10px;font-size:12px">НИЙТ ТӨЛӨХ ДҮН</div><strong style="font-size:24px;color:#fff">'+total.toLocaleString("mn-MN")+'₮</strong><button class="copybtn" style="margin-top:8px;width:100%" onclick="window.copyBankValue(\''+total+'\')">Нийт дүн хуулах</button></div>'+
-   '<p>Дээрх нийт дүнг яг шилжүүлж, гүйлгээний утгад 6 оронтой кодыг хуулж тавина уу. Төлбөр шилжүүлсний дараа баримтаа оруулна. Банкны орлогыг эзэмшигч шалгаж байж баталгаажуулна.</p></div>';
+   '<p>Дээрх нийт дүнг яг шилжүүлж, гүйлгээний утгад 6 оронтой кодыг хуулж тавина уу. Төлбөр шилжүүлсний дараа баримтаа оруулна. Банкны орлогыг эзэмшигч шалгаж байж баталгаажуулна.</p>';
   cart={};updateCart();closeCheckout();$("orderResult").classList.add("show");
   $("receiptStatus").textContent="Захиалга амжилттай үүслээ. Баримтаа энд оруулна уу.";
  }catch(e){toast(e.message||"Алдаа гарлаа")}
