@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="mn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#100d0f"><title>Миний бүртгэл — EVOITECH</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d0b0c;--panel:#151113;--line:#302528;--text:#f5f0f1;--muted:#a99da1;--red:#7f263d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif}
+header{height:72px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,18px)}
+.brand{font-size:21px;font-weight:800;letter-spacing:.12em}.brand span{color:#b94b67}a{color:#d7a4b2;text-decoration:none}
+main{max-width:850px;margin:45px auto;padding:0 18px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:25px;margin-bottom:18px}
+h1{font-size:27px;margin:0 0 8px}h2{font-size:17px;margin:0 0 16px}.muted,.hint{color:var(--muted);font-size:12px;line-height:1.7}
+label{display:block;font-size:11px;color:#c8b9be;margin:14px 0 6px}input{width:100%;background:#1b1618;border:1px solid #423238;border-radius:7px;padding:12px;color:white;font:inherit}
+button{border:1px solid #713047;background:var(--red);color:white;border-radius:7px;padding:12px 16px;font-weight:700;cursor:pointer}
+button.secondary{background:#21181c;border-color:var(--line)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
+#message{margin-top:13px;font-size:12px;color:#e6cdd5;line-height:1.6}.order{border:1px solid var(--line);border-radius:9px;padding:17px;margin:13px 0;background:#100d0f}
+.order-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.order-no{font-weight:800}.status{font-size:11px;color:#f1c5a0}.paid{color:#9ed4ad}.rejected{color:#f19a9a}
+.order-items{font-size:12px;color:#c8b9be;line-height:1.8;margin:12px 0}.total{font-weight:800;font-size:18px}.code{font-weight:800;letter-spacing:3px;color:#fff}
+.hidden{display:none!important}@media(max-width:600px){main{margin:25px auto}.panel{padding:18px}h1{font-size:23px}}
+</style></head>
+<body>
+<header><a class="brand" href="/">EVOI<span>TECH</span></a><a href="/">← Дэлгүүр рүү буцах</a></header>
+<main>
+<section class="panel" id="authPanel">
+ <h1>Миний бүртгэл</h1><p class="muted">Бүртгэл үүсгээд захиалга болон төлбөрийн баталгаажуулалтын төлөвөө эндээс шалгаарай.</p>
+ <div id="authForms">
+  <label for="email">Имэйл хаяг</label><input id="email" type="email" autocomplete="email" placeholder="example@gmail.com">
+  <label for="password">Нууц үг</label><input id="password" type="password" autocomplete="current-password" placeholder="Нууц үг">
+  <div class="actions"><button id="signIn">Нэвтрэх</button><button class="secondary" id="signUp">Бүртгэл үүсгэх</button></div>
+ </div>
+ <div id="message" role="status"></div>
+</section>
+<section class="panel hidden" id="ordersPanel">
+ <div class="order-head"><div><h2>Миний захиалгууд</h2><div class="muted" id="signedInAs"></div></div><button class="secondary" id="signOut">Гарах</button></div>
+ <div id="orders"><p class="muted">Захиалгуудыг ачаалж байна...</p></div>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ const client=window.supabase.createClient("https://wwaltaiijmjdtrobiily.supabase.co","sb_publishable_cRP6YftYxeHOcNOcatUnEw_9FvstxGJ");
+ const $=id=>document.getElementById(id),money=n=>Number(n||0).toLocaleString("mn-MN")+"₮";
+ const message=s=>{$("message").textContent=s};
+ const statusLabel=s=>s==="paid"?"Төлбөр баталгаажсан":s==="rejected"?"Төлбөр буцаагдсан":"Төлбөр хүлээгдэж байна";
+ function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+ async function loadOrders(session){
+  $("authPanel").classList.add("hidden");$("ordersPanel").classList.remove("hidden");
+  $("signedInAs").textContent=session.user.email||"";
+  $("orders").innerHTML='<p class="muted">Захиалгуудыг ачаалж байна...</p>';
+  try{
+   const response=await fetch("/api/customer/orders",{headers:{Authorization:"Bearer "+session.access_token}});
+   const data=await response.json();if(!response.ok)throw new Error(data.error||"Ачаалж чадсангүй.");
+   if(!data.orders?.length){$("orders").innerHTML='<p class="muted">Одоогоор энэ бүртгэлтэй холбогдсон захиалга алга. Дэлгүүрээс захиалга хийхдээ бүртгэлдээ нэвтэрсэн байх шаардлагатай.</p>';return}
+   $("orders").innerHTML=data.orders.map(o=>{
+    const statusClass=o.payment_status==="paid"?"paid":o.payment_status==="rejected"?"rejected":"";
+    const date=new Date(o.created_at).toLocaleString("mn-MN");
+    const items=(o.items||[]).map(i=>esc(i.product_name)+" × "+i.quantity+" — "+money(i.line_total)).join("<br>");
+    return '<article class="order"><div class="order-head"><div><div class="order-no">'+esc(o.order_no)+'</div><div class="muted">'+esc(date)+'</div></div><div class="status '+statusClass+'">'+statusLabel(o.payment_status)+'</div></div><div class="order-items">'+(items||"Барааны мэдээлэл алга")+'</div><div class="muted">Гүйлгээний код: <span class="code">'+esc(o.transfer_reference||"—")+'</span></div><div class="muted">Захиалгын төлөв: '+esc(o.order_status||"new")+'</div><div class="total">'+money(o.total)+'</div></article>'
+   }).join("");
+  }catch(e){$("orders").innerHTML='<p class="muted">'+esc(e.message)+'</p>'}
+ }
+ $("signIn").addEventListener("click",async()=>{
+  message("Нэвтэрч байна...");
+  const {data,error}=await client.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
+  if(error){message(error.message);return}await loadOrders(data.session);
+ });
+ $("signUp").addEventListener("click",async()=>{
+  message("Бүртгэл үүсгэж байна...");
+  const {data,error}=await client.auth.signUp({email:$("email").value.trim(),password:$("password").value,options:{emailRedirectTo:location.origin+"/account.html"}});
+  if(error){message(error.message);return}
+  if(data.session){message("Бүртгэл амжилттай үүслээ.");await loadOrders(data.session)}
+  else message("Бүртгэл үүслээ. Имэйл рүү тань баталгаажуулах холбоос илгээлээ. Имэйлээ шалгаад баталгаажуулсны дараа нэвтэрнэ үү.");
+ });
+ $("signOut").addEventListener("click",async()=>{await client.auth.signOut();$("ordersPanel").classList.add("hidden");$("authPanel").classList.remove("hidden");message("Та бүртгэлээс гарлаа.")});
+ client.auth.getSession().then(({data})=>{if(data.session)loadOrders(data.session)});
+ client.auth.onAuthStateChange((event,session)=>{if(event==="SIGNED_IN"&&session)loadOrders(session)});
+})();
+</script>
+</body></html>
