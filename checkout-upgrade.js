@@ -13,7 +13,7 @@ style.textContent=`
 .copyline{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid #49343b;font-size:12px;overflow-wrap:anywhere}
 .copyline strong{display:block;overflow-wrap:anywhere}
 .copybtn{flex:0 0 auto;border:1px solid #65404c;background:#302027;color:#fff;border-radius:6px;padding:8px 10px;font-size:11px}
-.bank-preview{margin:12px 0}
+.bank-preview{margin:12px 0}.account-number-highlight{background:#2a1820;border:1px solid #8b4a5e;border-radius:8px;padding:12px;margin:10px 0}.account-number-highlight strong{display:block}
 .modalbox{max-height:88vh;overflow-y:auto}
 @media(max-width:600px){.modal{padding:8px;align-items:flex-end}.modalbox{padding:17px;width:100%;max-height:92dvh;border-radius:14px 14px 8px 8px}.copyline{align-items:flex-start}.copybtn{padding:9px 8px}}
 `;
@@ -23,7 +23,7 @@ const bankPreview=document.createElement("div");
 bankPreview.className="delivery bank-preview";
 bankPreview.id="bankPreview";
 bankPreview.hidden=true;
-bankPreview.innerHTML='<b>Хаан Банкны дансны мэдээлэл</b><div class="copyline"><span>Данс эзэмшигч<strong>ENKHTOR ERDEMBAYAR</strong></span><button class="copybtn" onclick="window.copyBankValue(\'ENKHTOR ERDEMBAYAR\')">Хуулах</button></div><div class="copyline"><span>Дансны дугаар<strong>5401055164</strong></span><button class="copybtn" onclick="window.copyBankValue(\'5401055164\')">Хуулах</button></div><div class="copyline"><span>IBAN<strong>MN700005005401055164</strong></span><button class="copybtn" onclick="window.copyBankValue(\'MN700005005401055164\')">Хуулах</button></div>';
+bankPreview.innerHTML='<b>Хаан Банкны дансны мэдээлэл</b><div class="copyline"><span>Данс эзэмшигч<strong>ENKHTOR ERDEMBAYAR</strong></span><button class="copybtn" onclick="window.copyBankValue(\'ENKHTOR ERDEMBAYAR\')">Хуулах</button></div><div class="copyline account-number-highlight"><span style="display:block;width:100%">ДАНСНЫ ДУГААР · ШИЛЖҮҮЛЭХ<strong style="font-size:25px;letter-spacing:1.5px;margin:5px 0;color:#fff">5401055164</strong></span><button class="copybtn" onclick="window.copyBankValue(\'5401055164\')">Хуулах</button></div><div class="copyline"><span>IBAN<strong>MN700005005401055164</strong></span><button class="copybtn" onclick="window.copyBankValue(\'MN700005005401055164\')">Хуулах</button></div>';
 document.querySelector(".payopts")?.after(bankPreview);
 function toggleBank(){bankPreview.hidden=!document.querySelector('input[name="pay"][value="Банкны шилжүүлэг"]')?.checked}
 document.querySelectorAll('input[name="pay"]').forEach(x=>x.addEventListener("change",toggleBank));
