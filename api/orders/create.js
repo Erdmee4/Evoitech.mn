@@ -9,7 +9,13 @@ async function notifyOwner(db,order,email,phone,address){
  const itemText=(items||[]).map(i=>`${i.product_name} × ${i.quantity} = ${Number(i.line_total).toLocaleString()}₮`).join("\\n");
  const textBody=`New EVOITECH order: ${order.order_no}\\nTransfer code: ${order.transfer_reference}\\nCustomer: ${order.customer_name}\\nEmail: ${email}\\nPhone: ${phone}\\nAddress: ${JSON.stringify(address)}\\n\\nItems:\\n${itemText}\\n\\nSubtotal: ${Number(order.subtotal).toLocaleString()}₮\\nDelivery: ${Number(order.delivery_fee).toLocaleString()}₮\\nTOTAL: ${Number(order.total).toLocaleString()}₮`;
  const htmlBody=`<h2>New EVOITECH order ${esc(order.order_no)}</h2><p><b>Transfer code:</b> ${esc(order.transfer_reference)}</p><p><b>Customer:</b> ${esc(order.customer_name)}<br><b>Email:</b> ${esc(email)}<br><b>Phone:</b> ${esc(phone)}</p><p><b>Address:</b> ${esc(JSON.stringify(address))}</p><ul>${(items||[]).map(i=>`<li>${esc(i.product_name)} × ${i.quantity} — ${Number(i.line_total).toLocaleString()}₮</li>`).join("")}</ul><p>Subtotal: ${Number(order.subtotal).toLocaleString()}₮<br>Delivery: ${Number(order.delivery_fee).toLocaleString()}₮<br><b>Total: ${Number(order.total).toLocaleString()}₮</b></p>`;
- try{const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({from,to,subject:"EVOITECH order "+order.order_no,text:textBody,html:htmlBody})});return r.ok}catch{return false}
+ try{
+  const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({from,to,subject:"EVOITECH order "+order.order_no,text:textBody,html:htmlBody})});
+  const responseText=await r.text();
+  if(!r.ok){console.error("[EVOITECH email] Resend rejected notification:",r.status,responseText);return false}
+  console.log("[EVOITECH email] Notification sent:",responseText);
+  return true;
+ }catch(error){console.error("[EVOITECH email] Request failed:",error);return false}
 }
 export default async function handler(req,res){
  if(!method(req,res,["POST"]))return;
