@@ -16,8 +16,34 @@ style.textContent=`
 .bank-preview{margin:12px 0}.account-number-highlight{background:#2a1820;border:1px solid #8b4a5e;border-radius:8px;padding:12px;margin:10px 0}.account-number-highlight strong{display:block}
 .modalbox{max-height:88vh;overflow-y:auto}
 @media(max-width:600px){.modal{padding:8px;align-items:flex-end}.modalbox{padding:17px;width:100%;max-height:92dvh;border-radius:14px 14px 8px 8px}.copyline{align-items:flex-start}.copybtn{padding:9px 8px}}
+.product.cart-added{animation:cartAddedPulse .55s ease}
+@keyframes cartAddedPulse{0%{transform:scale(1)}35%{transform:scale(1.035);box-shadow:0 0 0 2px #b85b75,0 12px 32px #8b2f4a55}100%{transform:scale(1)}}
+.cart-float{position:fixed;z-index:140;pointer-events:none;color:#fff;background:#812b43;border:1px solid #c16b81;border-radius:20px;padding:7px 12px;font-size:12px;font-weight:800;box-shadow:0 8px 25px #0008;animation:cartFloat .75s ease forwards}
+@keyframes cartFloat{0%{opacity:0;transform:translateY(10px) scale(.8)}20%{opacity:1}100%{opacity:0;transform:translateY(-48px) scale(1.08)}}
+#count.cart-bump{display:inline-block;animation:cartBump .35s ease}
+@keyframes cartBump{50%{transform:scale(1.55);color:#f1a9bd}}
+.receipt-success{display:block;margin-top:13px;padding:13px;border:1px solid #477d5a;border-radius:8px;background:#14251a;color:#c5f0d0!important;font-size:12px;line-height:1.7}
+.receipt-error{display:block;margin-top:13px;padding:13px;border:1px solid #9a6042;border-radius:8px;background:#2b1d17;color:#ffd2b5!important;font-size:12px;line-height:1.7}
+
 `;
 document.head.appendChild(style);
+
+// Animate a product card and cart counter whenever an item is added.
+const originalCartAdd=window.add;
+if(typeof originalCartAdd==="function"){
+ window.add=function(id){
+  const result=originalCartAdd.apply(this,arguments);
+  const button=Array.from(document.querySelectorAll(".add")).find(el=>(el.getAttribute("onclick")||"").includes(String(id)));
+  const card=button?.closest(".product");
+  if(card){card.classList.remove("cart-added");void card.offsetWidth;card.classList.add("cart-added");setTimeout(()=>card.classList.remove("cart-added"),650)}
+  const counter=$("count");
+  if(counter){counter.classList.remove("cart-bump");void counter.offsetWidth;counter.classList.add("cart-bump");setTimeout(()=>counter.classList.remove("cart-bump"),450)}
+  const float=document.createElement("span");float.className="cart-float";float.textContent="+1 САГСАНД";
+  const target=button||counter;
+  if(target){const rect=target.getBoundingClientRect();float.style.left=Math.max(8,Math.min(innerWidth-140,rect.left))+"px";float.style.top=Math.max(8,rect.top-8)+"px";document.body.appendChild(float);setTimeout(()=>float.remove(),800)}
+  return result;
+ };
+}
 
 const bankPreview=document.createElement("div");
 bankPreview.className="delivery bank-preview";
@@ -88,8 +114,14 @@ window.sendOrderReceipt=async function(){
  try{
   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(f)});
   const r=await fetch("/api/orders/receipt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order_no:currentOrder.order_no,phone:currentOrder.phone,file_name:f.name,mime_type:f.type,file_base64:base64})});
-  const data=await r.json();if(!r.ok)throw new Error(data.error||"Илгээж чадсангүй.");
-  b.textContent="Төлбөрийн баримт хүлээн авлаа. Төлбөрийг утсаар шалгаж баталгаажуулна. Баталгаажуулалт 1–60 минут үргэлжилж болно. Түр хүлээнэ үү.";$("receiptFile").value="";
- }catch(e){b.textContent=e.message}
+  const data=await r.json();
+  if(!r.ok){
+   b.className=data.receipt_saved?"hint receipt-error":"hint";
+   throw new Error(data.error||"Илгээж чадсангүй.");
+  }
+  b.className="hint receipt-success";
+  b.textContent="✓ Баримт амжилттай илгээгдлээ! Төлбөрийг шалгаж баталгаажуулахыг 1–60 минут хүлээнэ үү. Банкны орлого шалгагдсаны дараа төлбөр баталгаажна.";
+  $("receiptFile").value="";
+ }catch(e){b.textContent=e.message;if(!b.classList.contains("receipt-error"))b.className="hint"}
 };
 })();
