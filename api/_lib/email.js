@@ -6,7 +6,8 @@ export async function notifyOwner(db,order){
  if(itemsError){console.error("[EVOITECH email] Could not load order items:",itemsError.message);return false}
  const address=order.address||{};
  const addressText=typeof address==="string"?address:JSON.stringify(address);
- const textBody=`Payment confirmed for EVOITECH order: ${order.order_no}
+ const textBody=`Customer says payment was sent for EVOITECH order: ${order.order_no}
+IMPORTANT: Check the bank account manually before approving payment.
 Transfer code: ${order.transfer_reference}
 Customer: ${order.customer_name}
 Email: ${order.customer_email}
@@ -19,11 +20,11 @@ ${(items||[]).map(i=>`${i.product_name} × ${i.quantity} = ${Number(i.line_total
 Subtotal: ${Number(order.subtotal).toLocaleString()}₮
 Delivery: ${Number(order.delivery_fee).toLocaleString()}₮
 TOTAL: ${Number(order.total).toLocaleString()}₮`;
- const htmlBody=`<h2>Payment confirmed — EVOITECH order ${esc(order.order_no)}</h2><p><b>Transfer code:</b> ${esc(order.transfer_reference)}</p><p><b>Customer:</b> ${esc(order.customer_name)}<br><b>Email:</b> ${esc(order.customer_email)}<br><b>Phone:</b> ${esc(order.phone)}</p><p><b>Address:</b> ${esc(addressText)}</p><ul>${(items||[]).map(i=>`<li>${esc(i.product_name)} × ${i.quantity} — ${Number(i.line_total).toLocaleString()}₮</li>`).join("")}</ul><p>Subtotal: ${Number(order.subtotal).toLocaleString()}₮<br>Delivery: ${Number(order.delivery_fee).toLocaleString()}₮<br><b>Total: ${Number(order.total).toLocaleString()}₮</b></p>`;
+ const htmlBody=`<h2>Customer says payment was sent — EVOITECH ${esc(order.order_no)}</h2><p><b>Check your bank account manually before approving payment.</b></p><p><b>Transfer code:</b> ${esc(order.transfer_reference)}</p><p><b>Customer:</b> ${esc(order.customer_name)}<br><b>Email:</b> ${esc(order.customer_email)}<br><b>Phone:</b> ${esc(order.phone)}</p><p><b>Address:</b> ${esc(addressText)}</p><ul>${(items||[]).map(i=>`<li>${esc(i.product_name)} × ${i.quantity} — ${Number(i.line_total).toLocaleString()}₮</li>`).join("")}</ul><p>Subtotal: ${Number(order.subtotal).toLocaleString()}₮<br>Delivery: ${Number(order.delivery_fee).toLocaleString()}₮<br><b>Total: ${Number(order.total).toLocaleString()}₮</b></p>`;
  try{
-  const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({from,to,subject:"Payment confirmed — EVOITECH "+order.order_no,text:textBody,html:htmlBody})});
+  const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({from,to,subject:"Customer says payment sent — EVOITECH "+order.order_no,text:textBody,html:htmlBody})});
   const responseText=await r.text();
   if(!r.ok){console.error("[EVOITECH email] Resend rejected notification:",r.status,responseText);return false}
-  console.log("[EVOITECH email] Payment confirmation email sent:",responseText);return true;
+  console.log("[EVOITECH email] Payment-submitted notification sent:",responseText);return true;
  }catch(error){console.error("[EVOITECH email] Request failed:",error);return false}
 }
