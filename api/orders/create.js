@@ -21,8 +21,21 @@ export default async function handler(req,res){
   const clean=items.map(x=>({product_id:String(x.product_id||""),quantity:Number(x.quantity)}));
   if(clean.some(x=>!x.product_id||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>20))return json(res,400,{error:"Барааны мэдээлэл буруу байна."});
   const db=adminDb();
+  const authHeader=req.headers.authorization||"";
+  const accessToken=authHeader.startsWith("Bearer ")?authHeader.slice(7):"";
+  let customerUser=null;
+  if(accessToken){
+   const {data:authData,error:authError}=await db.auth.getUser(accessToken);
+   if(authError||!authData.user)return json(res,401,{error:"Нэвтрэх эрх хүчингүй байна. Дахин нэвтэрнэ үү."});
+   customerUser=authData.user;
+   if((customerUser.email||"").toLowerCase()!==customer_email.trim().toLowerCase())return json(res,403,{error:"Захиалгын имэйл нь нэвтэрсэн бүртгэлийн имэйлтэй таарах ёстой."});
+  }
   const {data:order,error}=await db.rpc("create_store_order",{p_customer_name:customer_name.trim().slice(0,120),p_phone:phone.trim().slice(0,40),p_customer_email:customer_email.trim().slice(0,254),p_address:address,p_lat:Number(coordinates.lat),p_lng:Number(coordinates.lng),p_delivery_zone:"STANDARD",p_items:clean});
   if(error)throw error;
+  if(customerUser){
+   const {error:linkError}=await db.from("orders").update({customer_user_id:customerUser.id}).eq("id",order.id);
+   if(linkError)throw linkError;
+  }
   const notification_sent=await notifyOwner(db,order,customer_email.trim(),phone.trim(),address);
   return json(res,201,{order,bank:BANK,notification_sent,message:"Захиалга үүслээ. Гүйлгээний утгад доорх тусгай кодыг яг хэвээр нь бичнэ үү."});
  }catch(e){return json(res,e.status||500,{error:e.message||"Захиалга үүсгэхэд алдаа гарлаа."})}
