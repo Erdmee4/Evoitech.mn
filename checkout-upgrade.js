@@ -66,6 +66,9 @@ deliveryInfo.className="field";
 deliveryInfo.innerHTML='<label>Хүргэлтийн төлбөр</label><div class="delivery"><b>10,000₮</b> — бүх захиалгад тогтмол. Төлбөр баталгаажсанаас хойш 7–14 хоногт хүргэнэ.</div>';
 $("coords").parentElement.after(deliveryInfo);
 
+document.body.insertAdjacentHTML("beforeend",'<div id="receiptSuccessPopup" style="display:none;position:fixed;inset:0;z-index:99999;background:#080608dd;align-items:center;justify-content:center;padding:20px"><div style="width:min(420px,100%);background:#1d1519;border:1px solid #477d5a;border-radius:16px;padding:26px;text-align:center;box-shadow:0 20px 70px #000b;animation:receiptPop .28s ease"><div style="font-size:42px;color:#8de0a2">✓</div><h2 style="color:#fff;margin:8px 0">Баримт амжилттай илгээгдлээ!</h2><p style="color:#e5d9dd;line-height:1.7;font-size:14px">Төлбөрийг шалгаж баталгаажуулахыг <b style="color:#a8e8b7">1–60 минут</b> хүлээнэ үү.</p><button id="receiptPopupClose" class="btn primary" style="width:100%;margin-top:12px">Ойлголоо</button></div></div>');
+const popupStyle=document.createElement("style");popupStyle.textContent="@keyframes receiptPop{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}";document.head.appendChild(popupStyle);
+$("receiptPopupClose").addEventListener("click",()=>{$("receiptSuccessPopup").style.display="none"});
 document.body.insertAdjacentHTML("beforeend",'<div class="modal" id="orderResult"><div class="modalbox"><div style="display:flex;justify-content:space-between;align-items:center"><h2>Захиалга үүслээ</h2><button class="close" onclick="document.getElementById(\'orderResult\').classList.remove(\'show\')">×</button></div><div id="orderInfo"></div><div class="field"><label>Шилжүүлгийн баримт (JPG, PNG, WebP, PDF · 3MB хүртэл)</label><input id="receiptFile" type="file" accept="image/jpeg,image/png,image/webp,application/pdf"></div><button class="btn primary" style="width:100%" onclick="window.sendOrderReceipt()">Төлбөр төлсөн — баримт илгээх</button><p class="hint" id="receiptStatus">Баримт илгээхгүйгээр энэ цонхыг хааж болно. Захиалга төлбөр хүлээгдэж буй төлөвт үлдэнэ.</p></div></div>');
 let currentOrder=null;
 
@@ -120,8 +123,9 @@ window.sendOrderReceipt=async function(){
    throw new Error(data.error||"Илгээж чадсангүй.");
   }
   b.className="hint receipt-success";
-  b.textContent="✓ Баримт амжилттай илгээгдлээ! Төлбөрийг шалгаж баталгаажуулахыг 1–60 минут хүлээнэ үү. Банкны орлого шалгагдсаны дараа төлбөр баталгаажна.";
+  b.textContent="✓ Баримт илгээгдлээ. Баталгаажуулалт 1–60 минут үргэлжилж болно.";
   $("receiptFile").value="";
+  $("receiptSuccessPopup").style.display="flex";
  }catch(e){b.textContent=e.message;if(!b.classList.contains("receipt-error"))b.className="hint"}
 };
 })();
