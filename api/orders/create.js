@@ -1,22 +1,6 @@
 import {adminDb,json,method} from "../_lib/supabase.js";
 
 const BANK={name:"Хаан Банк",holder:"ENKHTOR ERDEMBAYAR",account:"5401055164",iban:"MN700005005401055164"};
-const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-async function notifyOwner(db,order,email,phone,address){
- const key=process.env.RESEND_API_KEY,from=process.env.RESEND_FROM_EMAIL,to=process.env.ORDER_NOTIFICATION_EMAIL||"rdmbr424@gmail.com";
- if(!key||!from)return false;
- const {data:items}=await db.from("order_items").select("product_name,quantity,line_total").eq("order_id",order.id);
- const itemText=(items||[]).map(i=>`${i.product_name} × ${i.quantity} = ${Number(i.line_total).toLocaleString()}₮`).join("\\n");
- const textBody=`New EVOITECH order: ${order.order_no}\\nTransfer code: ${order.transfer_reference}\\nCustomer: ${order.customer_name}\\nEmail: ${email}\\nPhone: ${phone}\\nAddress: ${JSON.stringify(address)}\\n\\nItems:\\n${itemText}\\n\\nSubtotal: ${Number(order.subtotal).toLocaleString()}₮\\nDelivery: ${Number(order.delivery_fee).toLocaleString()}₮\\nTOTAL: ${Number(order.total).toLocaleString()}₮`;
- const htmlBody=`<h2>New EVOITECH order ${esc(order.order_no)}</h2><p><b>Transfer code:</b> ${esc(order.transfer_reference)}</p><p><b>Customer:</b> ${esc(order.customer_name)}<br><b>Email:</b> ${esc(email)}<br><b>Phone:</b> ${esc(phone)}</p><p><b>Address:</b> ${esc(JSON.stringify(address))}</p><ul>${(items||[]).map(i=>`<li>${esc(i.product_name)} × ${i.quantity} — ${Number(i.line_total).toLocaleString()}₮</li>`).join("")}</ul><p>Subtotal: ${Number(order.subtotal).toLocaleString()}₮<br>Delivery: ${Number(order.delivery_fee).toLocaleString()}₮<br><b>Total: ${Number(order.total).toLocaleString()}₮</b></p>`;
- try{
-  const r=await fetch("https://api.resend.com/emails",{method:"POST",headers:{Authorization:"Bearer "+key,"Content-Type":"application/json"},body:JSON.stringify({from,to,subject:"EVOITECH order "+order.order_no,text:textBody,html:htmlBody})});
-  const responseText=await r.text();
-  if(!r.ok){console.error("[EVOITECH email] Resend rejected notification:",r.status,responseText);return false}
-  console.log("[EVOITECH email] Notification sent:",responseText);
-  return true;
- }catch(error){console.error("[EVOITECH email] Request failed:",error);return false}
-}
 export default async function handler(req,res){
  if(!method(req,res,["POST"]))return;
  try{
@@ -42,7 +26,6 @@ export default async function handler(req,res){
    const {error:linkError}=await db.from("orders").update({customer_user_id:customerUser.id}).eq("id",order.id);
    if(linkError)throw linkError;
   }
-  const notification_sent=await notifyOwner(db,order,customer_email.trim(),phone.trim(),address);
-  return json(res,201,{order,bank:BANK,notification_sent,message:"Захиалга үүслээ. Гүйлгээний утгад доорх тусгай кодыг яг хэвээр нь бичнэ үү."});
+  return json(res,201,{order,bank:BANK,message:"Захиалга үүслээ. Гүйлгээний утгад доорх тусгай кодыг яг хэвээр нь бичнэ үү."});
  }catch(e){return json(res,e.status||500,{error:e.message||"Захиалга үүсгэхэд алдаа гарлаа."})}
 }
