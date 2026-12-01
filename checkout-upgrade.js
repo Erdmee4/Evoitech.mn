@@ -59,7 +59,7 @@ window.placeOrder=async function(){
   if(accessToken)requestHeaders.Authorization="Bearer "+accessToken;
   const response=await fetch("/api/orders/create",{method:"POST",headers:requestHeaders,body:JSON.stringify({customer_name:$("customerName").value.trim(),customer_email:$("customerEmail").value.trim(),phone:$("phone").value.trim(),address,coordinates:{lat:coords.lat,lng:coords.lng},items})});
   const result=await response.json();
-  if(!response.ok)throw new Error(result.error||"Захиалга үүссэнгүй.");
+  if(!response.ok){const detail=[result.error||"Захиалга үүссэнгүй.",result.failed_step?("Алдаа гарсан хэсэг: "+result.failed_step):"",result.order_created?("Захиалга үүссэн байна: "+(result.order_no||"дугааргүй")):""].filter(Boolean).join(" · ");throw new Error(detail)}
   const bank=result.bank||{};
   const reference=result.order.transfer_reference||"";
   currentOrder={order_no:result.order.order_no,phone:$("phone").value.trim()};
