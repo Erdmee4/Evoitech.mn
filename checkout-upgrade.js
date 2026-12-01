@@ -24,10 +24,8 @@ bankPreview.className="delivery bank-preview";
 bankPreview.id="bankPreview";
 bankPreview.hidden=true;
 bankPreview.innerHTML='<b>Хаан Банкны дансны мэдээлэл</b><div class="copyline"><span>Данс эзэмшигч<strong>ENKHTOR ERDEMBAYAR</strong></span><button class="copybtn" onclick="window.copyBankValue(\'ENKHTOR ERDEMBAYAR\')">Хуулах</button></div><div class="copyline account-number-highlight"><span style="display:block;width:100%">ДАНСНЫ ДУГААР · ШИЛЖҮҮЛЭХ<strong style="font-size:25px;letter-spacing:1.5px;margin:5px 0;color:#fff">5401055164</strong></span><button class="copybtn" onclick="window.copyBankValue(\'5401055164\')">Хуулах</button></div><div class="copyline"><span>IBAN<strong>MN700005005401055164</strong></span><button class="copybtn" onclick="window.copyBankValue(\'MN700005005401055164\')">Хуулах</button></div>';
-document.querySelector(".payopts")?.after(bankPreview);
-function toggleBank(){bankPreview.hidden=!document.querySelector('input[name="pay"][value="Банкны шилжүүлэг"]')?.checked}
-document.querySelectorAll('input[name="pay"]').forEach(x=>x.addEventListener("change",toggleBank));
-toggleBank();
+// Bank account details are intentionally shown only after the address/order request succeeds.
+bankPreview.hidden=true;
 window.copyBankValue=async function(value){
  try{await navigator.clipboard.writeText(value);toast("Хуулагдлаа")}
  catch(e){const t=document.createElement("textarea");t.value=value;document.body.appendChild(t);t.select();document.execCommand("copy");t.remove();toast("Хуулагдлаа")}
@@ -64,7 +62,8 @@ window.placeOrder=async function(){
   currentOrder={order_no:result.order.order_no,phone:$("phone").value.trim()};
   const line=(label,value)=>'<div class="copyline"><span>'+label+'<strong>'+esc(value)+'</strong></span><button class="copybtn" onclick="window.copyBankValue(\''+esc(value).replace(/'/g,"\\'")+'\')">Хуулах</button></div>';
   const subtotal=Number(result.order.subtotal||0),fee=Number(result.order.delivery_fee||10000),total=Number(result.order.total||subtotal+fee);
-  $("orderInfo").innerHTML='<div class="delivery"><b>Захиалгын дугаар: '+esc(result.order.order_no)+'</b><br>Төлөв: Төлбөр хүлээгдэж байна</div>'+
+  $("orderInfo").innerHTML='<div class="delivery"><b>Захиалгын дугаар: '+esc(result.order.order_no)+'</b><br>Төлөв: Баталгаажуулалт хүлээгдэж байна</div>'+
+   '<div class="delivery" style="margin:12px 0;border-color:#9a6b3d;background:#302319;color:#ffe0b3"><b>Түр хүлээнэ үү.</b><br>Таны захиалга болон төлбөрийг утсаар шалгаж баталгаажуулна. Баталгаажуулалт 1–60 минут үргэлжилж болно. Энэ хугацаанд түр хүлээнэ үү.</div>'+
    '<div style="margin:12px 0;padding:16px;background:#120e10;border:1px solid #684151;border-radius:10px"><div style="font-size:11px;color:#c6aab3">НИЙТ ТӨЛӨХ ДҮН</div><strong style="display:block;font-size:30px;color:#fff;margin:4px 0 12px">'+total.toLocaleString("mn-MN")+'₮</strong><button class="copybtn" style="width:100%" onclick="window.copyBankValue(\''+total+'\')">Нийт дүн хуулах</button><div style="border-top:1px solid #50303b;margin-top:14px;padding-top:12px;font-size:11px;color:#c6aab3">ГҮЙЛГЭЭНИЙ УТГА · 6 ОРОНТОЙ КОД</div><strong style="display:block;font-size:28px;letter-spacing:4px;color:#fff;margin:6px 0 10px">'+esc(reference)+'</strong><button class="copybtn" style="width:100%" onclick="window.copyBankValue(\''+esc(reference)+'\')">Гүйлгээний код хуулах</button></div>'+
    '<div style="margin:8px 0;padding:10px;border:1px solid #8b4a33;background:#38251c;color:#ffcf9c;border-radius:7px;font-size:11px;line-height:1.5"><b>⚠️ Анхааруулга:</b> Гүйлгээний утга дээрх кодыг зөрүүлж бичсэн тохиолдолд төлбөр баталгаажихгүй болохыг анхаарна уу.</div>'+
    '<b>Шилжүүлгийн мэдээлэл · '+esc(bank.name||"Хаан Банк")+'</b>'+
@@ -87,7 +86,7 @@ window.sendOrderReceipt=async function(){
   const base64=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(",")[1]);reader.onerror=reject;reader.readAsDataURL(f)});
   const r=await fetch("/api/orders/receipt",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({order_no:currentOrder.order_no,phone:currentOrder.phone,file_name:f.name,mime_type:f.type,file_base64:base64})});
   const data=await r.json();if(!r.ok)throw new Error(data.error||"Илгээж чадсангүй.");
-  b.textContent="Төлбөрийн баримт хүлээн авлаа. Банкны орлогыг шалгаж, 3–10 минутын дотор баталгаажуулна. Түр хүлээнэ үү.";$("receiptFile").value="";
+  b.textContent="Төлбөрийн баримт хүлээн авлаа. Төлбөрийг утсаар шалгаж баталгаажуулна. Баталгаажуулалт 1–60 минут үргэлжилж болно. Түр хүлээнэ үү.";$("receiptFile").value="";
  }catch(e){b.textContent=e.message}
 };
 })();
