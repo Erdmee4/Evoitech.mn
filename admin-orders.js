@@ -24,6 +24,6 @@ window.showOrder=function(id){
  $("orderStatusSelect").value=o.order_status;
 };
 async function authPost(body){const {data:{session}}=await window.db.auth.getSession();const r=await fetch("/api/admin/order-status",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+session.access_token},body:JSON.stringify(body)});const d=await r.json();if(!r.ok)throw new Error(d.error);return d}
-window.setOrderPayment=async function(id,status){if(status==="paid"&&!confirm("Хаан Банкны апп дээр бодит орлого орсныг шалгасан уу?"))return;try{const result=await authPost({order_id:id,payment_status:status});await window.loadOrders();window.showOrder(id);if(status==="paid")$("orderActionStatus").textContent=result.email_sent?"Төлбөр баталгаажлаа. Gmail мэдэгдэл илгээгдлээ.": "Төлбөр баталгаажлаа. Gmail мэдэгдэл илгээгдсэнгүй — Vercel Logs шалгана уу."; }catch(e){$("orderActionStatus").textContent=e.message}};
+window.setOrderPayment=async function(id,status){if(status==="paid"&&!confirm("Хаан Банкны апп дээр бодит орлого орсныг шалгасан уу?"))return;try{const result=await authPost({order_id:id,payment_status:status});await window.loadOrders();window.showOrder(id);if(status==="paid")$("orderActionStatus").textContent="Төлбөр баталгаажлаа."; }catch(e){$("orderActionStatus").textContent=e.message}};
 window.setOrderProgress=async function(id){try{await authPost({order_id:id,order_status:$("orderStatusSelect").value});await window.loadOrders();window.showOrder(id)}catch(e){$("orderActionStatus").textContent=e.message}};
 })();
