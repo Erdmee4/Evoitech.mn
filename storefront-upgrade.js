@@ -34,6 +34,19 @@ window.syncStorefront=async function(){
  cats=window.cats=["Бүгд"].concat((cr.data||[]).map(c=>c.name));active=window.active="Бүгд";
  if(window.renderChips)window.renderChips();window.render();
  const cfg=Object.fromEntries((sr.data||[]).map(x=>[x.key,x.value]));
+ const storeName=String(cfg.store_name||"EVOITECH").trim()||"EVOITECH";
+ const storeSlogan=String(cfg.store_slogan||"GEAR UP. PLAY BETTER.").trim();
+ const theme=/^#[0-9a-f]{6}$/i.test(String(cfg.theme_color||""))?cfg.theme_color:"#812b43";
+ const lighten=(hex,amount)=>"#"+[1,3,5].map(i=>Math.min(255,parseInt(hex.slice(i,i+2),16)+amount).toString(16).padStart(2,"0")).join("");
+ const accentStyle=document.getElementById("storeThemeStyle")||document.createElement("style");accentStyle.id="storeThemeStyle";
+ accentStyle.textContent=":root{--red:"+theme+";--red2:"+lighten(theme,35)+"}.brand span,.hero h1 span,.eyebrow,.cat{color:var(--red2)!important}.btn.primary{background:var(--red)!important;border-color:var(--red)!important}.btn:hover,.chip.active,.chip:hover{border-color:var(--red2)!important}.chip.active,.chip:hover,.add:hover{background:var(--red)!important}.product:hover{border-color:var(--red2)!important}.tag{background:var(--red)!important}.add{border-color:var(--red)!important}";
+ if(!accentStyle.isConnected)document.head.appendChild(accentStyle);
+ document.querySelectorAll(".brand").forEach(el=>{el.textContent=storeName});
+ const footerBrand=document.querySelector(".footer strong");if(footerBrand)footerBrand.textContent=storeName;
+ const heroTitle=document.querySelector(".hero h1");if(heroTitle)heroTitle.textContent=storeSlogan;
+ const footerSlogan=document.querySelector(".footer strong")?.nextElementSibling;if(footerSlogan&&footerSlogan.parentElement.classList.contains("footer"))footerSlogan.textContent=storeSlogan;
+ document.title=storeName+" — "+storeSlogan;
+
  if($("heroDescription")){$("heroDescription").textContent=cfg.hero_description||"";$("heroDescription").hidden=!cfg.hero_description}const heroDecoration=$("heroDecoration");if(heroDecoration){if(cfg.hero_image_url){heroDecoration.innerHTML='<img src="'+cfg.hero_image_url+'" alt="EVOITECH featured decoration">';heroDecoration.hidden=false}else{heroDecoration.innerHTML="";heroDecoration.hidden=true}}
  if(cfg.instagram)$("igLink").href=cfg.instagram;if(cfg.facebook)$("fbLink").href=cfg.facebook;if(cfg.phone)$("phoneLink").textContent=cfg.phone;
  document.querySelectorAll('input[name="pay"][value="QPay"]').forEach(x=>{x.disabled=true;x.checked=false});
