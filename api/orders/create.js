@@ -8,7 +8,7 @@ export default async function handler(req,res){
  try{
   const {customer_name,customer_email,phone,address,coordinates,items}=req.body||{};
   if(!customer_name?.trim()||!customer_email?.trim()||!phone?.trim()||!address||!coordinates||!Array.isArray(items)||!items.length)return json(res,400,{error:"Захиалгын мэдээлэл дутуу байна."});
-  if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(customer_email.trim()))return json(res,400,{error:"Имэйл хаяг буруу байна."});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(customer_email.trim()))return json(res,400,{error:"Имэйл хаяг буруу байна."});
   if(items.length>30)return json(res,400,{error:"Барааны тоо хэтэрсэн байна."});
   const clean=items.map(x=>({product_id:String(x.product_id||""),quantity:Number(x.quantity)}));
   if(clean.some(x=>!x.product_id||!Number.isInteger(x.quantity)||x.quantity<1||x.quantity>20))return json(res,400,{error:"Барааны мэдээлэл буруу байна."});
